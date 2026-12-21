@@ -7,7 +7,7 @@
 //   - the push-constant block (built-in sizes/time + user parameters)
 //   - the #pragma parameter declarations (identical in every pass, as required)
 //   - the UBO with the model-view-projection matrix
-//   - colour-science and timing helpers shared by the passes
+//   - color-science and timing helpers shared by the passes
 //
 // Parameter order = menu order. Groups: global flash protection (most effective
 // first), local flashing mode (only active when LocalGuard = 1), global
@@ -44,7 +44,7 @@ layout(push_constant) uniform Push
     float LumaThreshold;    // relative-luminance transition threshold (WCAG general flash = 0.10)
     float RedThreshold;     // red transition threshold in (R-G-B)*320 units (WCAG red flash = 20)
     float DiffuseArea;      // dark-scene whole-screen flash: probes changing in the flash direction
-    float ChromaThreshold;  // optional colour-only flash threshold in linear opponent-chroma units (0 = off)
+    float ChromaThreshold;  // optional color-only flash threshold in linear opponent-chroma units (0 = off)
     // --- debug meter (last: less commonly used) --------------------------------
     float DebugView;        // 0 = off, 1 = draw the debug meter (final pass only)
 } params;
@@ -89,7 +89,7 @@ vec3 srgb_to_linear(vec3 c)
     return mix(lo, hi, step(vec3(0.04045), c));
 }
 
-// WCAG relative luminance of a linearized RGB colour.
+// WCAG relative luminance of a linearized RGB color.
 float relative_luminance(vec3 lin)
 {
     return dot(lin, vec3(0.2126, 0.7152, 0.0722));

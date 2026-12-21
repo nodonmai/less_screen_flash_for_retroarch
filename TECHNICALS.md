@@ -16,7 +16,7 @@ are at the repository root.
 | Pass | Size | Slang file | GLSL file | Purpose |
 |---|---|---|---|---|
 | – | – | `less_screen_flash.slangp` | `less_screen_flash.glslp` | Preset: pass sizes, filters, wrap modes, feedback pass |
-| shared | – | `less_screen_flash_common.inc` | (duplicated per `.glsl` pass) | Push constants / uniform parameters, `#pragma parameter` lines, UBO, colour/timing helpers |
+| shared | – | `less_screen_flash_common.inc` | (duplicated per `.glsl` pass) | Push constants / uniform parameters, `#pragma parameter` lines, UBO, color/timing helpers |
 | 0 | 16×16 | `less_screen_flash_detect.slang` | `less_screen_flash_detect.glsl` | Tile flash-transition detector (luminance, saturated red, optional chroma, rising onsets) |
 | 1 | 1×1 | `less_screen_flash_state.slang` | `less_screen_flash_state.glsl` | Global state machine, **self-feedback** (`PassFeedback1`): whole-screen probe, leaky flash rate, protection envelope |
 | 2 | 16×16 | `less_screen_flash_local.slang` | `less_screen_flash_local.glsl` | Local tile guard, **self-feedback** (`PassFeedback2`): detects tiles that toggle, per-tile blend mask |
@@ -59,18 +59,18 @@ linear → WCAG relative luminance). Per tile:
 * **Red flash transition** — a saturated red (`R/(R+G+B) ≥ 0.8`) is involved
   and `|Δ max(0, R−G−B)| × 320 ≥ RedThreshold` (WCAG 2.3.1 red-flash rule,
   default 20).
-* **Colour-only flash transition (optional, off by default)** — when
-  `ChromaThreshold > 0`, compares linear opponent-colour differences `R−G`
+* **Color-only flash transition (optional, off by default)** — when
+  `ChromaThreshold > 0`, compares linear opponent-color differences `R−G`
   and `(R+G)/2−B`: `max(|Δ(R−G)|, |Δ((R+G)/2−B)|) ≥ ChromaThreshold` flags the
-  tile. Neutral luminance changes (black↔white/grey) have zero chroma
-  difference; saturated blue/purple, iso-luminant colour swaps and
+  tile. Neutral luminance changes (black↔white/gray) have zero chroma
+  difference; saturated blue/purple, iso-luminant color swaps and
   white↔yellow changes have a large one. The flag is ORed into both the
   general transition and the onset flag, so it reuses `AreaThreshold`,
   `RiseTrigger`, `MinFlashRate` and the normal blend/desat/dim response. With
   the default `ChromaThreshold = 0` it is disabled and every other parameter
   behaves exactly as before.
 * **Onsets** — the same tests in the rising direction: luminance rise, rising
-  into saturated red, and (when `ChromaThreshold > 0`) colour-only transitions,
+  into saturated red, and (when `ChromaThreshold > 0`) color-only transitions,
   used for instant triggering.
 
 ### Global state machine (pass 1)
@@ -127,7 +127,7 @@ bilinear-tap average of `Original` vs `OriginalHistory1`, strongest channel
 the same tile while the remembered direction is still fresh (memory decays
 with τ = 0.25 s; needs ≥ 0.35 remaining, so the fall must happen within
 ~0.24 s). That is the signature of localized flashing — a boss/sprite
-flashing white or multiple colours, a blinking platform edge or plant, a
+flashing white or multiple colors, a blinking platform edge or plant, a
 flashing UI element. An object moving across a tile changes it in one
 direction and does not flip back within the window, so ordinary movement is
 not flagged.
@@ -218,7 +218,7 @@ guard off; local defaults when enabled: `LocalBlend 0.15`, `LocalHold 0.25`,
 
 Three thin rows in the top-left corner, each up to 30 % of the screen width:
 
-| Row | Colour | Shows | White tick |
+| Row | Color | Shows | White tick |
 |---|---|---|---|
 | 0 (top) | orange | global protection envelope (0…1) | – |
 | 1 | green | tile-flag area of the last frame (0…1) | `Min Screen Area for a Flash` |
@@ -245,7 +245,7 @@ last.
 |---|---|---|---|---|
 | `Blend Strength During Flash (0-1)` (`MaxBlend`) | 0.80 | 0.00–1.00 | 0.05 | Max weight of the previous displayed frame (the main global flash suppression control). Higher = stronger attenuation but more ghosting/motion blur; 1.00 = hold/freeze. Does not affect the local guard, which uses `LocalBlend`. |
 | `Dimming During Flash (0=off)` (`DimStrength`) | 0.30 | 0.00–0.80 | 0.05 | Whole-screen dim while the global guard is active (gamma multiply; 0.30 ≈ 30 % linear darkening). Fades out with the envelope. **Lower this if the screen gets too dark during storms.** |
-| `Desaturation During Flash (0=off)` (`GuardDesat`) | 0.50 | 0.00–1.00 | 0.05 | Desaturates toward luma while the global guard is active; damps colour cycling and lingering hues. **Lower this if colours look too grey; raise it if coloured flashes still bother you.** |
+| `Desaturation During Flash (0=off)` (`GuardDesat`) | 0.50 | 0.00–1.00 | 0.05 | Desaturates toward luma while the global guard is active; damps color cycling and lingering hues. **Lower this if colors look too gray; raise it if colored flashes still bother you.** |
 | `Gamma Lift During Dim (0=off)` (`GammaLift`) | 0.0 | 0.00–1.00 | 0.05 | Shadow-lifting gamma curve that exists **only while `Dimming During Flash` is actually darkening the picture**: exponent = `1 − GammaLift · dim` (with default dim 0.30 this is 0.85 when `GammaLift = 0.50`), applied to the output after the feedback buffer and faded with the envelope; skipped entirely when dim = 0, so idle output is untouched. Default 0.0 = off. **Raise it if storms look too dark (0.50–0.70); lower it (or 0) if lifted shadows show more residual flashing.** |
 | `Fade-Back Time After Flash (ms)` (`ReleaseMS`) | 1000 | 0–3000 | 10 | Time for the global envelope to fall from 1 to 0 after the last trigger. **Lower it if ghosting/after-effects linger too long**; 0 = only triggering frames are blended. |
 
@@ -270,7 +270,7 @@ last.
 | `Luminance Flash Threshold (lower=sensitive)` (`LumaThreshold`) | 0.12 | 0.02–0.50 | 0.01 | Per-tile linear relative-luminance change that counts as a transition (default 0.12 = stricter than WCAG's 0.10 so ordinary transitions trigger less; lower toward 0.10 for WCAG sensitivity). |
 | `Red Flash Threshold (lower=sensitive)` (`RedThreshold`) | 20.0 | 5–100 | 1.0 | Per-tile red-flash transition amount in WCAG units `(R−G−B)×320` (WCAG: 20). |
 | `Dark-Scene Whole-Screen Flash (0-1)` (`DiffuseArea`) | 0.15 | 0.05–1.10 | 0.01 | Dark-scene palette/lighting flash threshold: fraction of the 256 probes that must change by ≥ 0.05 sRGB in the dominant channel's flash direction (and at least 2.5× the opposite-direction fraction). Only active while the scene's mean linear luminance is ≤ 0.03. **1.10 = disable**; 0.13 = more sensitive (measured DKC lightning sits at 0.16–0.27, so 0.15 is close to the lower edge). |
-| `Chroma Flash Threshold (0=off)` (`ChromaThreshold`) | 0.0 | 0.00–1.00 | 0.01 | Optional colour-only flash detector for non-red / iso-luminant flashes: per-tile linear opponent-colour change `max(|Δ(R−G)|, |Δ((R+G)/2−B)|)` over the `AreaThreshold` area (also counted as an onset for `RiseTrigger`). **0 = off (default; existing behaviour unchanged)**. Lower = more sensitive; try 0.05–0.15 (e.g. sRGB 0.25 deep blue ↔ black is ≈ 0.05, sRGB 0.5 blue ≈ 0.21); raise to 0.20–0.40 if colourful scene changes/motion trigger too easily. Neutral white/grey luminance changes have zero chroma delta. |
+| `Chroma Flash Threshold (0=off)` (`ChromaThreshold`) | 0.0 | 0.00–1.00 | 0.01 | Optional color-only flash detector for non-red / iso-luminant flashes: per-tile linear opponent-color change `max(|Δ(R−G)|, |Δ((R+G)/2−B)|)` over the `AreaThreshold` area (also counted as an onset for `RiseTrigger`). **0 = off (default; existing behavior unchanged)**. Lower = more sensitive; try 0.05–0.15 (e.g. sRGB 0.25 deep blue ↔ black is ≈ 0.05, sRGB 0.5 blue ≈ 0.21); raise to 0.20–0.40 if colorful scene changes/motion trigger too easily. Neutral white/gray luminance changes have zero chroma delta. |
 
 ### Debug
 
@@ -284,10 +284,10 @@ last.
 |---|---|
 | Dimmed storms look too dark | raise `Gamma Lift During Dim` (default 0 = off; try 0.40–0.60) and/or lower `Dimming During Flash` (default 0.30; try 0.20–0.30) |
 | Dimmed scenes look washed out in the shadows / lifted areas show more flash | lower `Gamma Lift During Dim` (0.20–0.30, or 0 = off) |
-| Colours look too grey / washed while protecting | lower `Desaturation During Flash` (default 0.50; 0 = off) |
-| Still see coloured (red/blue) flashes while protecting | raise `Desaturation During Flash` to 0.60–0.75, and/or `Blend Strength During Flash` to 0.85–0.90 (watch ghosting) |
-| Colour-only flashes (saturated blue/purple, iso-luminant swaps, white↔yellow) slip through in bright scenes | set `Chroma Flash Threshold` above 0 (default 0 = off); try 0.05–0.15 (lower = more sensitive) |
-| Optional chroma detector triggers on ordinary colourful motion / scene cuts | raise `Chroma Flash Threshold` (e.g. 0.20–0.40), raise `Min Screen Area for a Flash`, or set `Trigger on First Bright Frame = 0` |
+| Colors look too gray / washed while protecting | lower `Desaturation During Flash` (default 0.50; 0 = off) |
+| Still see colored (red/blue) flashes while protecting | raise `Desaturation During Flash` to 0.60–0.75, and/or `Blend Strength During Flash` to 0.85–0.90 (watch ghosting) |
+| Color-only flashes (saturated blue/purple, iso-luminant swaps, white↔yellow) slip through in bright scenes | set `Chroma Flash Threshold` above 0 (default 0 = off); try 0.05–0.15 (lower = more sensitive) |
+| Optional chroma detector triggers on ordinary colorful motion / scene cuts | raise `Chroma Flash Threshold` (e.g. 0.20–0.40), raise `Min Screen Area for a Flash`, or set `Trigger on First Bright Frame = 0` |
 | Too much ghosting / motion blur during flashes | lower `Blend Strength During Flash` (default 0.80; e.g. 0.60–0.70) and/or `Fade-Back Time After Flash (ms)` (e.g. 300–500) |
 | Ghosting lingers after flashes end | lower `Fade-Back Time After Flash (ms)` (default 1000; e.g. 300–500) |
 | Small blinking things (boss, sprite, indicator) leave a smear | keep `Also Blend Local Flashing = 0` (default); if local mode is on, lower `Local Flash Blend Strength` (default 0.15; e.g. 0.05–0.10) and/or `Local Fade-Back Time After Flash` (100–150 ms) |
@@ -307,8 +307,8 @@ last.
 * **Pure frame blending (no dimming / gamma lift)** — `DimStrength = 0.00`,
   `GammaLift = 0.00`, `GuardDesat = 0.00`, `MaxBlend = 0.75–0.85` (accept more
   ghosting).
-* **Optional other-colour coverage** — `ChromaThreshold = 0.10` (try 0.05 for
-  deep blue; raise to 0.20–0.40 if colourful scene cuts/motion trigger too
+* **Optional other-color coverage** — `ChromaThreshold = 0.10` (try 0.05 for
+  deep blue; raise to 0.20–0.40 if colorful scene cuts/motion trigger too
   easily). Default 0 = off; existing detection is unchanged.
 * **Less ghosting, more dimming** — `Blend Strength During Flash 0.65`,
   `Gamma Lift During Dim 0.30`, `Dimming During Flash 0.55`.
@@ -414,7 +414,7 @@ last.
 
 * **v1** — 4-pass chain: tile detector, leaky-rate state, IIR blend + dim, display.
 * **v2** — direction-aware rising flags (`RiseTrigger`), removed the absolute
-  "white flash" gate; added `GuardDesat`. Fixes: first frame of title colour
+  "white flash" gate; added `GuardDesat`. Fixes: first frame of title color
   cycle and whole 8-frame lightning plateau passed unblended before.
 * **v3** — idle sharpness: blend pass reads `Original` with `texelFetch`
   (RetroArch filters `Original` with pass 0's filter chain-wide).
@@ -425,9 +425,9 @@ last.
   changed-probe area gates; `GlobalJump`, `DiffuseArea`.
 * **v6** — localized flashing + menu cleanup:
   * whole-screen detector generalised: **changed-probe area (`DiffuseArea`,
-    default 0.20) + mean-colour shift ≥ 0.012** (`GlobalJump` removed). Catches
+    default 0.20) + mean-color shift ≥ 0.012** (`GlobalJump` removed). Catches
     DKC platform-area lightning where the whole-frame luma jump is only +11 %
-    (probes changed ~35 %, colour shift ~0.026, tile flags 0 %), and rejects
+    (probes changed ~35 %, color shift ~0.026, tile flags 0 %), and rejects
     scrolling/random motion via the zero-mean shift gate.
   * new pass 2 **local tile guard** (16×16 state): detects tiles that toggle
     (opposing visible changes within ~0.24 s) and outputs a local envelope plus
@@ -443,11 +443,11 @@ last.
     Flashing`, …), ordered with the feel controls first; the README gained an
     "If something feels off" table.
 * **v7** — regression fix (DKC bright daytime scene / map screen): in v6 the
-  whole-screen probe (changed-probe area ≥ 0.20 + mean colour shift ≥ 0.012)
+  whole-screen probe (changed-probe area ≥ 0.20 + mean color shift ≥ 0.012)
   fired **every frame while moving** through bright detailed scenes (measured
   on the raw segments: changed-probe area 0.23–0.29, mean shift 0.02–0.04).
   The global guard stayed pinned, and with tile-flag area ~0 the local-hold
-  gate boosted the blend for every changing tile, pushing `w` towards 0.98
+  gate boosted the blend for every changing tile, pushing `w` toward 0.98
   while dim sat in the feedback loop: output collapsed to ~6 % of raw
   brightness (dark, smeared "black artifacts", orange/blue meter bars stuck).
   Fix:
@@ -548,7 +548,7 @@ last.
     protection (`MaxBlend`, `DimStrength`, `GuardDesat`, `GammaLift`,
     `ReleaseMS`), local flashing mode (`LocalGuard` + the five `Local*`
     controls), global detection tuning, and `DebugView` last. IDs and
-    behaviour of the existing global parameters are unchanged.
+    behavior of the existing global parameters are unchanged.
   * Defaults at v12: `MaxBlend` 0.80, `DimStrength` 0.50, `GuardDesat` 0.40,
     `GammaLift` 0.0, `ReleaseMS` 500, `LocalGuard` 0, `LocalBlend` 0.50,
     `LocalHold` 0.25, `LocalReleaseMS` 300, `LocalTrigger` 1.25, `LocalStep`
@@ -558,7 +558,7 @@ last.
 * **v1.0 — first public release:**
   * Traditional **GLSL version** added (`less_screen_flash.glslp`,
     `less_screen_flash_detect/state/local/blend/display.glsl`) with the same
-    parameters, defaults, parameter order and detection/blend behaviour as the
+    parameters, defaults, parameter order and detection/blend behavior as the
     slang version, for maximum compatibility. GLSL's single feedback pass is
     used creatively: pass 3's RGB holds the previous displayed frame while its
     alpha channel stores all temporal state in a 16×49-pixel strip. The two
@@ -572,9 +572,9 @@ last.
     `AreaThreshold` **0.30**, `LumaThreshold` **0.12**, `RedThreshold` 20,
     `DiffuseArea` 0.15, `ChromaThreshold` **0**, `DebugView` 0.
   * Optional **`Chroma Flash Threshold (0=off)`** (`ChromaThreshold`, default
-    **0 = off**) added for colour-only / iso-luminant flashes that the
+    **0 = off**) added for color-only / iso-luminant flashes that the
     luminance and saturated-red rules can miss; existing defaults and
-    behaviour are unchanged.
+    behavior are unchanged.
   * Released under the MIT License; versioned in git with `v1.0` as the first
     release tag.
 

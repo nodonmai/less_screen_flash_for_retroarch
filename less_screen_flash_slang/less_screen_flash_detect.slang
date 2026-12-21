@@ -11,7 +11,7 @@
 //       chroma included only when ChromaThreshold > 0)
 //   G = saturated-red flash transition       (WCAG 2.3.1 style, either direction)
 //   B = rising luminance / chroma transition (onset of a brighter frame, or a
-//       colour-only transition when ChromaThreshold > 0)
+//       color-only transition when ChromaThreshold > 0)
 //   A = rising saturated-red transition      (onset of a red frame)
 //
 // The 16x16 grid is hard-wired in this pass AND in the 16x16 reduction loop of
@@ -88,11 +88,11 @@ void main()
     float redPrv = max(0.0, linPrv.r - linPrv.g - linPrv.b);
     float redFlash = ((satCur || satPrv) && abs(redCur - redPrv) * 320.0 >= params.RedThreshold) ? 1.0 : 0.0;
 
-    // --- Optional general colour-only flash transition -----------------------
+    // --- Optional general color-only flash transition -----------------------
     // Off by default (ChromaThreshold = 0) so the existing luma/red paths are
-    // unchanged. Linear opponent-colour difference: R-G and (R+G)/2-B. Neutral
-    // luminance changes (black<->white/grey) have zero chroma difference, while
-    // saturated blue/purple flashes, iso-luminant colour swaps, white<->yellow
+    // unchanged. Linear opponent-color difference: R-G and (R+G)/2-B. Neutral
+    // luminance changes (black<->white/gray) have zero chroma difference, while
+    // saturated blue/purple flashes, iso-luminant color swaps, white<->yellow
     // etc. have a large one. When enabled, chroma transitions are ORed into
     // both the general transition and the onset flag, so they use the existing
     // AreaThreshold / RiseTrigger / MinFlashRate controls and response.

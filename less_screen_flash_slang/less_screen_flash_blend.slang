@@ -119,12 +119,12 @@ void main()
     vec3 col = mix(cur, prev, w);
 
     // Optional extra desaturation while the global guard is active: damps
-    // colour cycling (e.g. a title-screen palette flash) and lingering hues
+    // color cycling (e.g. a title-screen palette flash) and lingering hues
     // without touching luminance. Uses signal-space luma weights; fades with
     // the envelope. 0.0 = disabled.
     float desat = clamp(params.GuardDesat, 0.0, 1.0) * gEnv;
-    float grey  = dot(col, vec3(0.299, 0.587, 0.114));
-    col = mix(col, vec3(grey), desat);
+    float gray  = dot(col, vec3(0.299, 0.587, 0.114));
+    col = mix(col, vec3(gray), desat);
 
     // Optional extra dim, faded by the same envelope so it disappears together
     // with the guard. 0.0 = disabled.

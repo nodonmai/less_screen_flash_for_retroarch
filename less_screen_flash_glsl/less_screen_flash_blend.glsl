@@ -200,7 +200,7 @@ void main()
 
     float w = 1.0 - (1.0 - wG) * (1.0 - clamp(wL, 0.0, 1.0));
 
-    // Pixel-exact nearest fetch of the core frame: snap to the centre of the
+    // Pixel-exact nearest fetch of the core frame: snap to the center of the
     // source texel so bilinear sampler filtering cannot soften the idle image.
     vec2  srcTexSize = max(OrigTextureSize, vec2(1.0, 1.0));
     vec2  srcTex     = floor(OTEX.xy * srcTexSize);
@@ -213,8 +213,8 @@ void main()
     vec3 col = mix(cur, prev, w);
 
     float desat = clamp(GuardDesat, 0.0, 1.0) * gEnv;
-    float grey  = dot(col, vec3(0.299, 0.587, 0.114));
-    col = mix(col, vec3(grey), desat);
+    float gray  = dot(col, vec3(0.299, 0.587, 0.114));
+    col = mix(col, vec3(gray), desat);
 
     float dim = clamp(DimStrength, 0.0, 1.0) * gEnv;
     col *= 1.0 - dim;

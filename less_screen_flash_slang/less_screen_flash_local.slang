@@ -3,10 +3,10 @@
 // less_screen_flash for RetroArch (libretro slang)
 // Pass 2/5 - Local Tile Guard (16x16, R16G16B16A16_SFLOAT, self-feedback)
 //
-// Detects tiles that *toggle*: a visible colour change of the tile average in
+// Detects tiles that *toggle*: a visible color change of the tile average in
 // one direction followed by an opposing change in the same tile within a short
 // time. That is the signature of a localized flash (boss or sprite flashing
-// white / multiple colours on damage, a blinking platform edge or plant, a
+// white / multiple colors on damage, a blinking platform edge or plant, a
 // flashing UI element). An object simply moving across a tile changes the tile
 // in one direction and does not toggle within the window, so it is not flagged.
 //

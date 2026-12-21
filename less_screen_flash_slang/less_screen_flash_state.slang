@@ -37,7 +37,7 @@
 //                 *rising* luminance / rising saturated red >= AreaThreshold or
 //                 a rising diffuseFlash occurs. This catches the very first
 //                 frame of a flash (bright cut, lightning palette flash,
-//                 full-screen colour onset) in the same frame.
+//                 full-screen color onset) in the same frame.
 //
 // Protection envelope:
 //   1.0 on every trigger frame, then linear release to 0.0 over ReleaseMS.
@@ -210,7 +210,7 @@ void main()
     else
     {
         // First frame after loading: OriginalHistory1 and the feedback buffers
-        // are still empty, so never judge a flash from them. Initialise state.
+        // are still empty, so never judge a flash from them. Initialize state.
         rate = 0.0;
         env  = 0.0;
     }
