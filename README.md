@@ -16,9 +16,17 @@ So the only intention for this shader is: *"wow, this screen sure flashes a lot 
 
 That is all.
 
+## Video Examples
+
+You can find some examples of the shader in this video.
+
+WARNING: Still contains some screen flashing.
+
+[![Watch the video](https://img.youtube.com/vi/_k7X47LxPVk/0.jpg)](https://www.youtube.com/watch?v=_k7X47LxPVk)
+
 ## Discussions Page
 
-Feel free to use the Discussions page to share specific parameter settings per game — those are welcome! Better, more finely tuned default options are welcome too.
+Feel free to use the Discussions page to share specific parameter settings per game. Better, more finely tuned default options are welcome too.
 
 ## Quick Details
 
@@ -85,7 +93,7 @@ These options are a little special, since they're somewhat outside the initial s
 * **Desaturation During Flash** — reduces color intensity during protection. This is practically always needed for flashing that involves multiple colors (think a certain scene from a certain monster-catching anime/game series, the Cyclops boss above, or the rotating triangles and sword in a certain intro to a certain game on a certain console about some links or something). I recommend always having some enabled just in case, though games that only flash white may not need as much. Increase it if colors are still too much; decrease with caution if the effect feels like too much for you.
 * **Gamma Lift During Dim** — tries to compensate for `Dimming During Flash` when dark scenes get too dark. It may seem counterproductive (and it probably is a little), but it can still help in some cases. Default is off (0.00); raising it lifts dark/mid tones, but can also make leftover flash differences in dark areas more visible.
 * **Fade-Back Time After Flash (ms)** — how long protection takes to fade back to normal after the last flash. A shorter time can produce an unwanted "reverse black flash" feel (the picture brightening/dimming repeatedly as protection switches on and off) and may catch repeated flashing less smoothly. A longer time makes the fade-back softer and smoother, but the picture takes longer to return to normal.
-* **Also Blend Local Flashing** — turns on the optional local flashing mode for smaller localized regions (flashing sprites, background elements, and so on). Enabling it activates all the `Local*` controls below it. These options are still experimental and can cause motion blur during normal gameplay, so this is off by default. See `TECHNICALS.md` for the detailed explanation of each `Local*` parameter; in short, they control local blend strength, the extra boost changing tiles get during a global flash, local fade-back time, how easily local flashing triggers, and how large a tile change must be to count.
+* **Also Blend Local Flashing** — turns on the optional local flashing mode for smaller localized regions (flashing sprites, background elements, and so on). Enabling it activates all the `Local*` controls below it. These options are still experimental and can cause motion blur during normal gameplay, so this is off by default. See [Technicals](TECHNICALS.md) for the detailed explanation of each `Local*` parameter; in short, they control local blend strength, the extra boost changing tiles get during a global flash, local fade-back time, how easily local flashing triggers, and how large a tile change must be to count.
 
   **Local parameters (only active while `Also Blend Local Flashing = 1`):** `Local Flash Blend Strength`, `Local Changing-Tile Blend Boost`, `Local Fade-Back Time After Flash (ms)`, `Local Toggle Trigger Rate (/s)`, and `Local Tile Change Threshold`.
 
@@ -98,7 +106,7 @@ These options are a little special, since they're somewhat outside the initial s
 * **Chroma Flash Threshold** — optional color-only detector, similar in spirit to `Red Flash Threshold` but for other colors: saturated blue/purple flashes, color swaps with similar brightness (such as blue↔green), white↔yellow, and similar cases that the luminance and red rules can miss. `0.00` means off (the default, so existing defaults behave as tested); raise it to enable (for example, 0.05–0.15, where lower values are more sensitive). When enabled, it reuses the existing area, onset, rate, and response controls. Needs further testing.
 * **Show Debug Meter** — shows a small debug meter in the top-left corner with orange, green, and blue bars: orange = global protection envelope, green = tile-flag area (with a white tick at `Min Screen Area for a Flash`), and blue = repeated-flash rate (with a white tick at `Repeated Flash Trigger Rate`). It is useful for testing and tuning. Be careful when testing so you don't flashbang yourself. It only shows the global guard, not local-only blending.
 
-You can find more technical details about each parameter in `TECHNICALS.md`.
+You can find more technical details about each parameter in [Technicals](TECHNICALS.md).
 
 ## Limitations
 
@@ -114,7 +122,7 @@ You can find more technical details about each parameter in `TECHNICALS.md`.
 
 ## Disclaimer on Derivatives Based on This Shader
 
-Another limitation: I am not a programr — everything here has been vibecoded by DeepSeek. This means I can't provide further support, especially for developing derivative implementations such as (re)implementing this back into a ReShade shader or into any standalone application.
+Another limitation: I am not a programmer — everything here has been vibecoded by DeepSeek. This means I can't provide further support, especially for developing derivative implementations such as (re)implementing this back into a ReShade shader or into any standalone application.
 
 All I can offer is my support that you can do it (preferably as long as it's also free) (...you know who you are...).
 
@@ -123,8 +131,8 @@ All I can offer is my support that you can do it (preferably as long as it's als
 * **Initial base used while researching whether this shader was viable: Flash Guard 1.5.0 (stable) by A.NAKADA** — its four-stage shape (downsample → 1×1 state counter → previous-frame save → final), tile statistics on a small offscreen target, and the "hold previous frame briefly" guard concept. Rewritten for slang: float feedback state instead of the 8-bit RGBA8 counter, WCAG-style linear-light criteria, envelope-weighted temporal blending + dim (no latch / no permanent freeze), then extended with whole-screen probes, a local tile guard, and desaturation.
 * **Flash Guard 1.6.5 beta** — reviewed but not used as a base (beta, heavier 1×1 sampling, same 8-bit counter); its anti-freeze idea was adopted in spirit.
 * Flash Guard © 2026 A.NAKADA (support page: ko-fi.com/90s_gamer). This project is an independent slang/GLSL reimplementation inspired by its architecture; no Flash Guard code is copied verbatim.
-* This RetroArch shader project is not affiliated in any way with Flash Guard's author. The original Flash Guard author should not be held responsible for any effects or damages caused by this project's shaders (and neither should I, to be honest).
-* **DeepSeek V4.1 Flash 1214** — all the code, implementation, maintenance, and most of the documentation used to adapt this current version. All the — are credit to her (yes her) too. 
+* This RetroArch shader project is not affiliated in any way with Flash Guard's author. The original Flash Guard author should not be held responsible for any effects or damages caused by this project's shaders (and neither should I, to be honest, nor any other LLM-related parties as below, nor Github, etc.).
+* **DeepSeek V4.1 Flash 1214** — all the code, implementation, maintenance, and most of the documentation used to adapt this current version. All the — are credit to her (yes her) too. I did in fact initially manually wrote (or at least re-wrote and adapted from self-generated docs), a lot of this in humanese, but you know how it be after asking "review this and fix my mistakes, make no mistakes".
 * **Previous work by older ChatGPT, Claude, and Gemini models back in 2023 and over the years** — reviewed, not reused (single-pass per-pixel blends with hard-coded diffs, no linearization/area/state, double gamma).
 
 ## License
