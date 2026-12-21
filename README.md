@@ -1,4 +1,4 @@
-# less_screen_flash — temporal flash reduction for RetroArch (slang + GLSL)
+# Less Screen Flash — temporal flash reduction for RetroArch (slang + GLSL)
 
 ## Important Disclaimer
 
