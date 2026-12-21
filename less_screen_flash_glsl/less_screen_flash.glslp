@@ -1,0 +1,61 @@
+# ============================================================================
+# less_screen_flash - temporal flash reduction for RetroArch (libretro GLSL)
+# Traditional GLSL (.glsl) version for maximum compatibility.
+#
+# Load with: Quick Menu > Shaders > Load Shader Preset > less_screen_flash.glslp
+#
+# Pass chain (order is required):
+#   0  less_screen_flash_detect.glsl    16x16 tile transition detector
+#   1  less_screen_flash_state.glsl     1x1 global state, rate + envelope
+#   2  less_screen_flash_local.glsl     16x16 local tile guard (toggling)
+#   3  less_screen_flash_blend.glsl     temporal blend + desat + dim (feedback pass)
+#   4  less_screen_flash_display.glsl   backbuffer output + debug meter
+#
+# GLSL has only one feedback pass per chain: pass 3 is it (feedback_pass = 3).
+# Its RGB carries the previous displayed frame and its alpha channel stores the
+# temporal state of passes 1 and 2 in a small strip of pixels at the top-left.
+# ============================================================================
+
+shaders = 5
+feedback_pass = 3
+
+# Pass 0: tile detector (16x16).
+shader0 = less_screen_flash_detect.glsl
+filter_linear0 = true
+wrap_mode0 = clamp_to_edge
+scale_type0 = absolute
+scale_x0 = 16
+scale_y0 = 16
+
+# Pass 1: global state machine, 1x1.
+shader1 = less_screen_flash_state.glsl
+filter_linear1 = true
+wrap_mode1 = clamp_to_edge
+scale_type1 = absolute
+scale_x1 = 1
+scale_y1 = 1
+float_framebuffer1 = true
+
+# Pass 2: local tile guard, 16x16.
+shader2 = less_screen_flash_local.glsl
+filter_linear2 = true
+wrap_mode2 = clamp_to_edge
+scale_type2 = absolute
+scale_x2 = 16
+scale_y2 = 16
+float_framebuffer2 = true
+
+# Pass 3: temporal blend + desat + dim at viewport resolution, this is the
+# feedback pass (RGB = previous displayed frame, alpha = state strip).
+shader3 = less_screen_flash_blend.glsl
+filter_linear3 = false
+wrap_mode3 = clamp_to_edge
+scale_type3 = viewport
+scale_x3 = 1.0
+scale_y3 = 1.0
+float_framebuffer3 = true
+
+# Pass 4: present to the backbuffer (final pass, no scale_type).
+shader4 = less_screen_flash_display.glsl
+filter_linear4 = false
+wrap_mode4 = clamp_to_edge

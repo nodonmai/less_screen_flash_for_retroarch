@@ -1,0 +1,63 @@
+# ============================================================================
+# less_screen_flash - temporal flash reduction for RetroArch (libretro slang)
+#
+# Load with: Quick Menu > Shaders > Load Shader Preset > less_screen_flash.slangp
+#
+# Pass chain (order is required):
+#   0  less_screen_flash_detect.slang    16x16 tile transition detector        (FP16)
+#   1  less_screen_flash_state.slang     1x1 global state, rate + envelope     (FP16, feedback)
+#   2  less_screen_flash_local.slang     16x16 local tile guard (toggling)     (FP16, feedback)
+#   3  less_screen_flash_blend.slang     temporal blend + desat + dim          (FP16, feedback)
+#   4  less_screen_flash_display.slang   backbuffer output + debug meter
+# ============================================================================
+
+shaders = 5
+
+# Pass 0: tile detector.
+# 16x16 is hard-wired in less_screen_flash_detect.slang and in the 16x16 reduction
+# loop of less_screen_flash_state.slang - do not change these two numbers alone.
+# Note: RetroArch uses this pass's filter setting for every `Original` sampler
+# in the whole chain, so linear filtering here is what gives the detector (and
+# the local guard pass) its bilinear tile taps. The blend pass therefore reads
+# Original with texelFetch (filter-independent nearest) to keep the idle
+# picture pixel-sharp.
+shader0 = less_screen_flash_detect.slang
+scale_type0 = absolute
+scale_x0 = 16
+scale_y0 = 16
+filter_linear0 = true
+wrap_mode0 = clamp_to_edge
+
+# Pass 1: global state machine, 1x1, reads its own previous frame (PassFeedback1).
+shader1 = less_screen_flash_state.slang
+scale_type1 = absolute
+scale_x1 = 1
+scale_y1 = 1
+filter_linear1 = false
+wrap_mode1 = clamp_to_edge
+
+# Pass 2: local tile guard, 16x16, reads its own previous frame (PassFeedback2).
+shader2 = less_screen_flash_local.slang
+scale_type2 = absolute
+scale_x2 = 16
+scale_y2 = 16
+filter_linear2 = false
+wrap_mode2 = clamp_to_edge
+
+# Pass 3: temporal blend + desat + dim at viewport resolution, reads its own
+# previous frame (PassFeedback3). filter_linear3 = true makes the 16x16 local
+# mask (PassOutput2) upscale smoothly; Original is read with texelFetch and
+# the viewport-sized feedback is sampled 1:1, so neither is affected by the
+# linear filter. Must stay an offscreen pass: backbuffer passes cannot provide
+# feedback.
+shader3 = less_screen_flash_blend.slang
+scale_type3 = viewport
+scale_x3 = 1.0
+scale_y3 = 1.0
+filter_linear3 = true
+wrap_mode3 = clamp_to_edge
+
+# Pass 4: present to the backbuffer (no scale_type on the last pass).
+shader4 = less_screen_flash_display.slang
+filter_linear4 = false
+wrap_mode4 = clamp_to_edge
